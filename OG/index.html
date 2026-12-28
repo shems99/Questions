@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="Qulture-Logo_Full-Color.png">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Staatliches&display=swap" rel="stylesheet">
+    <script src="../shared/game-banks.js"></script>
     <style>
         * {
             margin: 0;
@@ -450,6 +451,74 @@
             display: flex;
         }
 
+        .game-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            gap: 15px;
+        }
+
+        @media (orientation: landscape) {
+            .game-card {
+                flex-direction: row;
+                gap: 30px;
+            }
+            .game-card .game-image-container {
+                flex: 0 0 40%;
+                max-width: 40%;
+                height: 85vh;
+            }
+            .game-card .game-display {
+                flex: 1;
+                font-size: clamp(2rem, 10vw, 8rem);
+            }
+        }
+
+        @media (orientation: portrait) {
+            .game-card {
+                flex-direction: column;
+            }
+            .game-card .game-image-container {
+                flex: 0 0 45%;
+                max-height: 45vh;
+                width: 90%;
+            }
+            .game-card .game-display {
+                flex: 1;
+                font-size: clamp(2rem, 12vw, 10rem);
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        .game-image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 4px solid #ff0066;
+            box-shadow: 0 0 40px rgba(255, 0, 102, 0.5);
+            background: #111;
+        }
+
+        .game-image-container.hidden {
+            display: none;
+        }
+
+        .game-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            pointer-events: none;
+            -webkit-user-drag: none;
+            user-select: none;
+        }
+
         .game-display {
             font-family: 'Bebas Neue', sans-serif;
             font-size: clamp(3rem, 15vw, 12rem);
@@ -463,6 +532,13 @@
             padding: 20px;
             word-wrap: break-word;
             max-width: 95vw;
+        }
+
+        .game-display.number-only {
+            font-size: clamp(5rem, 30vw, 20rem);
+            text-shadow: 
+                0 0 20px #22c55e,
+                0 0 40px #22c55e;
         }
 
         .game-category-label {
@@ -766,7 +842,12 @@
     <!-- GAME DISPLAY OVERLAY -->
     <div class="game-container" id="game-container">
         <div class="game-category-label" id="game-category-label">PEOPLE</div>
-        <div class="game-display" id="game-display">READY</div>
+        <div class="game-card">
+            <div class="game-image-container" id="game-image-container">
+                <img class="game-image" id="game-image" src="" alt="" onerror="hideGameImage()">
+            </div>
+            <div class="game-display" id="game-display">READY</div>
+        </div>
     </div>
 
     <!-- KEY INDICATOR -->
@@ -774,22 +855,7 @@
 
     <script>
         // ========== GAME DATA BANKS ==========
-        const GAME_BANKS = {
-            people: [
-                "Johnny Depp",
-                "Jeffrey Epstein",
-                "Obama",
-                "Denzel Washington",
-                "Kurt Cobain"
-            ],
-            events: [
-                "9/11",
-                "Hiroshima",
-                "The Great Depression",
-                "Roe v Wade",
-                "iPhone Launch"
-            ]
-        };
+        // Uses QultureGameBank from shared/game-banks.js (250 people, 70 events with images)
 
         // ========== QUESTIONS BANK ==========
         const questions = [
@@ -1064,16 +1130,21 @@
         }
 
         // ========== GUESSING GAME FUNCTIONALITY ==========
+        let currentItemIndex = 0;
+        let preloadedImage = null;
+
         function startGame(category) {
             currentCategory = category;
             usedItems.clear();
             lastItem = null;
+            currentItemIndex = 0;
 
             if (category === 'numbers') {
                 currentBank = [];
-            } else {
-                currentBank = [...GAME_BANKS[category]];
-                shuffleArray(currentBank);
+            } else if (category === 'people') {
+                currentBank = QultureGameBank.shufflePeople();
+            } else if (category === 'events') {
+                currentBank = QultureGameBank.shuffleEvents();
             }
 
             document.getElementById('ready-category').textContent = category.toUpperCase() + ' - GET READY!';
@@ -1089,26 +1160,70 @@
         }
 
         function getNextItem() {
+            const imageContainer = document.getElementById('game-image-container');
+            const gameImage = document.getElementById('game-image');
+            const gameDisplay = document.getElementById('game-display');
+
             if (currentCategory === 'numbers') {
                 let num;
                 do {
                     num = Math.floor(Math.random() * 99) + 1;
                 } while (num === lastItem);
                 lastItem = num;
+                imageContainer.classList.add('hidden');
+                gameDisplay.classList.add('number-only');
                 return num.toString();
             } else {
-                if (usedItems.size >= currentBank.length) {
-                    usedItems.clear();
-                    shuffleArray(currentBank);
+                gameDisplay.classList.remove('number-only');
+                
+                if (currentItemIndex >= currentBank.length) {
+                    if (currentCategory === 'people') {
+                        currentBank = QultureGameBank.shufflePeople();
+                    } else {
+                        currentBank = QultureGameBank.shuffleEvents();
+                    }
+                    currentItemIndex = 0;
                 }
-                let item;
-                do {
-                    item = currentBank[usedItems.size % currentBank.length];
-                } while (item === lastItem && currentBank.length > 1);
-                usedItems.add(item);
-                lastItem = item;
-                return item;
+
+                const item = currentBank[currentItemIndex];
+                currentItemIndex++;
+                lastItem = item.name;
+
+                // Handle image display
+                if (item.image) {
+                    const imgUrl = QultureGameBank.IMAGE_BASE + item.image;
+                    if (preloadedImage && preloadedImage.src.includes(item.image)) {
+                        gameImage.src = preloadedImage.src;
+                    } else {
+                        gameImage.src = imgUrl;
+                    }
+                    imageContainer.classList.remove('hidden');
+                } else {
+                    imageContainer.classList.add('hidden');
+                }
+
+                // Preload next image
+                preloadNextImage();
+
+                return item.name;
             }
+        }
+
+        function preloadNextImage() {
+            if (currentCategory === 'numbers') return;
+            
+            let nextIndex = currentItemIndex;
+            if (nextIndex >= currentBank.length) nextIndex = 0;
+            
+            const nextItem = currentBank[nextIndex];
+            if (nextItem && nextItem.image) {
+                preloadedImage = new Image();
+                preloadedImage.src = QultureGameBank.IMAGE_BASE + nextItem.image;
+            }
+        }
+
+        function hideGameImage() {
+            document.getElementById('game-image-container').classList.add('hidden');
         }
 
         // ========== COUNTDOWN ==========
