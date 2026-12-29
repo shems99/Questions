@@ -2,12 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>FORMING QULTURE</title>
     <link rel="icon" type="image/png" href="Green and Orange.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="../shared/game-banks.js"></script>
+    <script src="../shared/hot-takes.js"></script>
     <style>
         :root {
             --bg: #e8e2d8;
@@ -200,6 +204,115 @@
 
         .menu-btn i {
             margin-right: 12px;
+        }
+
+        .menu-btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .headband-icon {
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .headband-icon svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        @media (max-width: 480px) {
+            .headband-icon svg {
+                width: 32px;
+                height: 32px;
+            }
+        }
+
+        .hottake-display {
+            font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+            margin: 20px 0;
+            padding: 24px;
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--light-gray);
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        @media (orientation: landscape) and (max-height: 350px) {
+            header, footer, .social-links {
+                display: none !important;
+            }
+            body {
+                min-height: auto;
+            }
+            .container {
+                padding: 15px 20px;
+                margin: 0 auto;
+            }
+            .hottake-display {
+                font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+                padding: 12px 16px;
+                margin: 10px 0;
+                min-height: 40px;
+                line-height: 1.35;
+            }
+            #hottakes-screen .logo-container,
+            #questions-screen .logo-container {
+                display: none;
+            }
+            #hottakes-screen h1,
+            #questions-screen h1 {
+                font-size: 1.4em;
+                margin-bottom: 10px;
+            }
+            #hottakes-screen .refresh-btn,
+            #questions-screen .refresh-btn {
+                padding: 10px 20px;
+                font-size: 0.95em;
+                margin-bottom: 10px;
+            }
+            #hottakes-screen .back-btn,
+            #questions-screen .back-btn {
+                margin-top: 10px;
+                padding: 8px 16px;
+                font-size: 0.9em;
+            }
+            #hottakes-screen .store-sticker,
+            #questions-screen .store-sticker {
+                display: none;
+            }
+            #question {
+                font-size: 1rem;
+                padding: 12px;
+                margin: 10px 0;
+                min-height: 60px;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 280px) {
+            .container {
+                padding: 10px 15px;
+            }
+            .hottake-display {
+                font-size: clamp(0.75rem, 2vw, 0.95rem);
+                padding: 8px 12px;
+                line-height: 1.3;
+            }
+            #hottakes-screen h1,
+            #questions-screen h1 {
+                font-size: 1.2em;
+                margin-bottom: 5px;
+            }
         }
 
         /* Category Menu */
@@ -472,21 +585,29 @@
             100% { transform: scale(1); opacity: 1; }
         }
 
-        /* Game Display Screen */
+        /* Game Display Screen - Dynamic viewport height for Safari */
         .game-container {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
+            height: -webkit-fill-available;
             background: var(--ink);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 1000;
-            padding: 20px;
+            padding: 10px;
+            padding-top: max(10px, env(safe-area-inset-top));
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            padding-left: max(10px, env(safe-area-inset-left));
+            padding-right: max(10px, env(safe-area-inset-right));
             touch-action: manipulation;
             cursor: pointer;
+            overflow: hidden;
+            box-sizing: border-box;
         }
 
         .game-container.active {
@@ -500,40 +621,56 @@
             align-items: center;
             width: 100%;
             height: 100%;
-            padding: 20px;
-            gap: 20px;
+            gap: 10px;
+            overflow: hidden;
+            box-sizing: border-box;
         }
 
         @media (orientation: landscape) {
             .game-card {
                 flex-direction: row;
-                gap: 30px;
+                gap: 20px;
+                padding: 5px;
             }
             .game-card .game-image-container {
-                flex: 0 0 40%;
-                max-width: 40%;
-                height: 85vh;
+                flex: 0 0 auto;
+                width: auto;
+                max-width: 45%;
+                height: calc(100% - 30px);
+                max-height: calc(100dvh - 60px);
             }
             .game-card .game-display {
                 flex: 1;
-                font-size: clamp(2rem, 10vw, 8rem);
+                min-width: 0;
+                max-height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .game-category-label {
+                top: 5px;
+                font-size: 0.9em;
+                letter-spacing: 2px;
             }
         }
 
         @media (orientation: portrait) {
             .game-card {
                 flex-direction: column;
+                padding: 10px;
             }
             .game-card .game-image-container {
-                flex: 0 0 45%;
-                max-height: 45vh;
-                width: 90%;
+                flex: 0 0 auto;
+                max-height: 50%;
+                width: 85%;
+                max-width: 400px;
             }
             .game-card .game-display {
-                flex: 1;
-                font-size: clamp(2rem, 12vw, 10rem);
+                flex: 0 1 auto;
+                max-height: 45%;
                 display: flex;
                 align-items: center;
+                justify-content: center;
             }
         }
 
@@ -546,6 +683,7 @@
             border-radius: 20px;
             box-shadow: 0 10px 40px rgba(16, 185, 129, 0.2);
             background: var(--card);
+            box-sizing: border-box;
         }
 
         .game-image-container.hidden {
@@ -553,8 +691,8 @@
         }
 
         .game-image {
-            max-width: 100%;
-            max-height: 100%;
+            width: 100%;
+            height: 100%;
             object-fit: cover;
             object-position: center top;
             pointer-events: none;
@@ -565,34 +703,42 @@
 
         .game-display {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(3rem, 15vw, 12rem);
+            font-size: clamp(2rem, 8vw, 6rem);
             font-weight: 700;
             color: #fff;
             text-align: center;
             text-transform: uppercase;
             letter-spacing: 2px;
-            padding: 20px;
+            padding: 10px;
             word-wrap: break-word;
-            max-width: 95vw;
+            overflow-wrap: break-word;
+            max-width: 100%;
+            line-height: 1.1;
+            overflow: hidden;
         }
 
         .game-display.number-only {
-            font-size: clamp(5rem, 30vw, 20rem);
+            font-size: clamp(4rem, 20vw, 15rem);
             color: var(--orange);
+        }
+
+        .game-display.text-only-centered {
+            font-size: clamp(2rem, 10vw, 8rem);
         }
 
         .game-category-label {
             position: fixed;
-            top: 20px;
+            top: max(10px, env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%);
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.2em;
+            font-size: 1em;
             font-weight: 600;
             color: var(--green);
             text-transform: uppercase;
             letter-spacing: 3px;
             opacity: 0.8;
+            z-index: 10;
         }
 
         .key-indicator {
@@ -775,14 +921,45 @@
             }
         }
 
-        /* Landscape mode adjustments for game */
+        /* Landscape mode adjustments for game on small screens */
         @media (orientation: landscape) and (max-height: 500px) {
+            .game-container {
+                padding: 5px;
+                padding-left: max(5px, env(safe-area-inset-left));
+                padding-right: max(5px, env(safe-area-inset-right));
+            }
+            .game-card {
+                gap: 15px;
+            }
+            .game-card .game-image-container {
+                max-width: 40%;
+                border-width: 3px;
+            }
             .game-display {
-                font-size: clamp(2rem, 20vh, 6rem);
+                font-size: clamp(1.5rem, 15dvh, 4rem);
+                padding: 5px;
+                letter-spacing: 1px;
+            }
+            .game-display.number-only {
+                font-size: clamp(3rem, 40dvh, 8rem);
             }
             .game-category-label {
-                top: 10px;
-                font-size: 1em;
+                top: 3px;
+                font-size: 0.75em;
+                letter-spacing: 1px;
+            }
+        }
+
+        /* Extra small landscape (iPhone SE, etc) */
+        @media (orientation: landscape) and (max-height: 300px) {
+            .game-card .game-image-container {
+                border-width: 2px;
+            }
+            .game-display {
+                font-size: clamp(1.2rem, 12dvh, 3rem);
+            }
+            .game-display.number-only {
+                font-size: clamp(2rem, 30dvh, 6rem);
             }
         }
     </style>
@@ -813,22 +990,47 @@
         <h1 class="menu-title">Forming Qulture</h1>
         
         <button class="menu-btn" onclick="showScreen('questions-screen')">
-            <i class="fas fa-fire"></i> Burning Questions
+            <i class="fas fa-circle-question"></i> Burning Questions
         </button>
         <button class="menu-btn green-accent" onclick="showScreen('categories-screen')">
-            <i class="fas fa-brain"></i> Guessing Games
+            <span class="menu-btn-content">
+                <span class="headband-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 8C20 8 12 18 12 30C12 36 14 41 17 45C18 46.5 18 48 18 50V56H46V50C46 48 46 46.5 47 45C50 41 52 36 52 30C52 18 44 8 32 8Z" fill="#DDA151" stroke="#668564" stroke-width="2"/>
+                        <ellipse cx="32" cy="24" rx="6" ry="4" fill="#668564"/>
+                        <rect x="36" y="18" width="20" height="12" rx="2" fill="#668564" stroke="#DDA151" stroke-width="1.5"/>
+                        <rect x="40" y="21" width="12" height="6" rx="1" fill="#0f172a"/>
+                        <circle cx="46" cy="24" r="1.5" fill="#DDA151"/>
+                    </svg>
+                </span>
+                <span>Headband Guessing Games</span>
+            </span>
+        </button>
+        <button class="menu-btn" onclick="showScreen('hottakes-screen')">
+            <i class="fas fa-fire-flame-curved"></i> Hot Takes
         </button>
         
         <a href="storefront.html" class="store-sticker">Get the Hoodie</a>
     </div>
 
-    <!-- GUESSING GAMES CATEGORY MENU -->
+    <!-- HEADBAND GUESSING GAMES CATEGORY MENU -->
     <div class="container screen" id="categories-screen">
         <div class="logo-container">
             <img src="Green and Orange.png" alt="QULTURE Logo" class="page-logo">
         </div>
         
-        <h1 class="menu-title">Guessing Games</h1>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 10px;">
+            <span class="headband-icon">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 50px; height: 50px;">
+                    <path d="M32 8C20 8 12 18 12 30C12 36 14 41 17 45C18 46.5 18 48 18 50V56H46V50C46 48 46 46.5 47 45C50 41 52 36 52 30C52 18 44 8 32 8Z" fill="#DDA151" stroke="#668564" stroke-width="2"/>
+                    <ellipse cx="32" cy="24" rx="6" ry="4" fill="#668564"/>
+                    <rect x="36" y="18" width="20" height="12" rx="2" fill="#668564" stroke="#DDA151" stroke-width="1.5"/>
+                    <rect x="40" y="21" width="12" height="6" rx="1" fill="#0f172a"/>
+                    <circle cx="46" cy="24" r="1.5" fill="#DDA151"/>
+                </svg>
+            </span>
+        </div>
+        <h1 class="menu-title" style="margin-bottom: 30px;">Headband Games</h1>
         
         <button class="category-btn" onclick="startGame('people')">
             <i class="fas fa-users"></i> PEOPLE
@@ -890,6 +1092,26 @@
         <a href="storefront.html" class="store-sticker">Get the Hoodie</a>
     </div>
 
+    <!-- HOT TAKES SCREEN -->
+    <div class="container screen" id="hottakes-screen">
+        <div class="logo-container">
+            <img src="Green and Orange.png" alt="QULTURE Logo" class="page-logo">
+        </div>
+        
+        <h1><i class="fas fa-fire-flame-curved" style="color: var(--orange);"></i> Hot Takes</h1>
+        <p id="hottake" class="hottake-display"></p>
+        
+        <button class="refresh-btn" onclick="refreshHotTake()">
+            Next Take
+        </button>
+        
+        <button class="back-btn" onclick="showScreen('landing-screen')">
+            <i class="fas fa-arrow-left"></i> Back to Forming Qulture
+        </button>
+        
+        <a href="storefront.html" class="store-sticker">Get the Hoodie</a>
+    </div>
+
     <div class="social-links">
         <a href="https://www.instagram.com/mattressoutletband/" target="_blank"><i class="fab fa-instagram"></i></a>
     </div>
@@ -928,6 +1150,60 @@
     <script>
         // Year
         document.getElementById('y').textContent = new Date().getFullYear();
+
+        // ========== VIEWPORT HEIGHT FIX FOR SAFARI ==========
+        function updateViewportHeight() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        updateViewportHeight();
+        window.addEventListener('resize', updateViewportHeight);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(updateViewportHeight, 100);
+        });
+
+        // ========== TEXT FIT UTILITY ==========
+        function fitText(element, maxLines = 3) {
+            if (!element || !element.textContent.trim()) return;
+            
+            const container = element.parentElement;
+            if (!container) return;
+            
+            const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+            const viewportHeight = window.innerHeight;
+            const viewportWidth = window.innerWidth;
+            
+            // Reset to base size
+            element.style.fontSize = '';
+            
+            // Get computed styles
+            const computedStyle = window.getComputedStyle(element);
+            let fontSize = parseFloat(computedStyle.fontSize);
+            const minFontSize = isLandscape ? Math.max(16, viewportHeight * 0.08) : 20;
+            
+            // Max dimensions for text
+            const maxWidth = isLandscape ? viewportWidth * 0.5 : viewportWidth * 0.9;
+            const maxHeight = isLandscape ? viewportHeight * 0.7 : viewportHeight * 0.35;
+            
+            // Shrink until it fits
+            let iterations = 0;
+            while (iterations < 20 && fontSize > minFontSize) {
+                element.style.fontSize = fontSize + 'px';
+                
+                const rect = element.getBoundingClientRect();
+                const lineHeight = parseFloat(computedStyle.lineHeight) || fontSize * 1.1;
+                const estimatedLines = Math.ceil(rect.height / lineHeight);
+                
+                if (rect.width <= maxWidth && rect.height <= maxHeight && estimatedLines <= maxLines) {
+                    break;
+                }
+                
+                fontSize *= 0.9;
+                iterations++;
+            }
+            
+            element.style.fontSize = Math.max(fontSize, minFontSize) + 'px';
+        }
 
         // ========== GAME DATA BANKS ==========
         // Uses QultureGameBank from shared/game-banks.js (250 people, 70 events with images)
@@ -1151,6 +1427,16 @@
             questionElement.textContent = questions[randomIndex];
         }
 
+        // ========== HOT TAKES FUNCTIONALITY ==========
+        function refreshHotTake() {
+            const takeElement = document.getElementById("hottake");
+            takeElement.style.opacity = "0";
+            setTimeout(() => {
+                takeElement.textContent = QultureHotTakes.getRandomTake();
+                takeElement.style.opacity = "1";
+            }, 200);
+        }
+
         // ========== GUESSING GAME FUNCTIONALITY ==========
         let currentItemIndex = 0;
         let preloadedImage = null;
@@ -1278,8 +1564,25 @@
             const gameContainer = document.getElementById('game-container');
             const gameDisplay = document.getElementById('game-display');
 
+            // Try fullscreen (optional, will fail silently on iOS Safari)
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen().catch(() => {});
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    await document.documentElement.webkitRequestFullscreen().catch(() => {});
+                }
+            } catch (e) {
+                // Fullscreen not supported or denied - continue anyway
+            }
+
             gameContainer.classList.add('active');
-            gameDisplay.textContent = getNextItem();
+            const item = getNextItem();
+            gameDisplay.textContent = item;
+            
+            // Apply text fitting after render
+            requestAnimationFrame(() => {
+                fitText(gameDisplay);
+            });
 
             await requestWakeLock();
         }
@@ -1287,10 +1590,27 @@
         function nextItem() {
             if (!gameActive) return;
             const gameDisplay = document.getElementById('game-display');
+            const imageContainer = document.getElementById('game-image-container');
+            
             gameDisplay.style.opacity = '0';
             setTimeout(() => {
-                gameDisplay.textContent = getNextItem();
+                const item = getNextItem();
+                gameDisplay.textContent = item;
+                
+                // Handle text-only items (no image)
+                const hasImage = !imageContainer.classList.contains('hidden');
+                if (!hasImage && !gameDisplay.classList.contains('number-only')) {
+                    gameDisplay.classList.add('text-only-centered');
+                } else {
+                    gameDisplay.classList.remove('text-only-centered');
+                }
+                
                 gameDisplay.style.opacity = '1';
+                
+                // Apply text fitting after render
+                requestAnimationFrame(() => {
+                    fitText(gameDisplay);
+                });
             }, 100);
         }
 
@@ -1325,6 +1645,24 @@
         document.addEventListener('visibilitychange', async () => {
             if (gameActive && document.visibilityState === 'visible') {
                 await requestWakeLock();
+            }
+        });
+
+        // Re-fit text on resize/orientation change
+        window.addEventListener('resize', () => {
+            if (gameActive) {
+                const gameDisplay = document.getElementById('game-display');
+                requestAnimationFrame(() => {
+                    fitText(gameDisplay);
+                });
+            }
+        });
+        window.addEventListener('orientationchange', () => {
+            if (gameActive) {
+                setTimeout(() => {
+                    const gameDisplay = document.getElementById('game-display');
+                    fitText(gameDisplay);
+                }, 150);
             }
         });
 
@@ -1378,8 +1716,9 @@
         });
 
         // ========== INITIALIZATION ==========
-        // Load a random question on page load
+        // Load a random question and hot take on page load
         refreshQuestion();
+        document.getElementById("hottake").textContent = QultureHotTakes.getRandomTake();
     </script>
 </body>
 </html>
