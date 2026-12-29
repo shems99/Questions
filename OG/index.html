@@ -11,6 +11,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Staatliches&display=swap" rel="stylesheet">
     <script src="../shared/game-banks.js"></script>
+    <script src="../shared/hot-takes.js"></script>
     <style>
         * {
             margin: 0;
@@ -295,6 +296,32 @@
             background: #22c55e;
             color: #000;
             box-shadow: 6px 6px 0 #ff0066;
+        }
+
+        .menu-btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .headband-icon {
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .headband-icon svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        @media (max-width: 480px) {
+            .headband-icon svg {
+                width: 32px;
+                height: 32px;
+            }
         }
 
         /* Category Menu */
@@ -841,15 +868,40 @@
             <i class="fas fa-fire"></i> Burning Questions
         </button>
         <button class="menu-btn green-accent" onclick="showScreen('categories-screen')">
-            <i class="fas fa-brain"></i> Guessing Games
+            <span class="menu-btn-content">
+                <span class="headband-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 8C20 8 12 18 12 30C12 36 14 41 17 45C18 46.5 18 48 18 50V56H46V50C46 48 46 46.5 47 45C50 41 52 36 52 30C52 18 44 8 32 8Z" fill="#ff0066" stroke="#22c55e" stroke-width="2"/>
+                        <ellipse cx="32" cy="24" rx="6" ry="4" fill="#22c55e"/>
+                        <rect x="36" y="18" width="20" height="12" rx="2" fill="#22c55e" stroke="#ff0066" stroke-width="1.5"/>
+                        <rect x="40" y="21" width="12" height="6" rx="1" fill="#000"/>
+                        <circle cx="46" cy="24" r="1.5" fill="#ff0066"/>
+                    </svg>
+                </span>
+                <span>Headband Guessing Games</span>
+            </span>
+        </button>
+        <button class="menu-btn" onclick="showScreen('hottakes-screen')">
+            <i class="fas fa-fire-flame-curved"></i> Hot Takes
         </button>
         <a href="storefront.html" class="sticker sticker-2 store-sticker">GET THE HOODIE!</a>
     </div>
 
-    <!-- GUESSING GAMES CATEGORY MENU -->
+    <!-- HEADBAND GUESSING GAMES CATEGORY MENU -->
     <div class="container screen" id="categories-screen">
         <div class="sticker sticker-1">PICK ONE!</div>
-        <h1 class="menu-title">Guessing Games</h1>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px;">
+            <span class="headband-icon">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 50px; height: 50px;">
+                    <path d="M32 8C20 8 12 18 12 30C12 36 14 41 17 45C18 46.5 18 48 18 50V56H46V50C46 48 46 46.5 47 45C50 41 52 36 52 30C52 18 44 8 32 8Z" fill="#ff0066" stroke="#22c55e" stroke-width="2"/>
+                    <ellipse cx="32" cy="24" rx="6" ry="4" fill="#22c55e"/>
+                    <rect x="36" y="18" width="20" height="12" rx="2" fill="#22c55e" stroke="#ff0066" stroke-width="1.5"/>
+                    <rect x="40" y="21" width="12" height="6" rx="1" fill="#000"/>
+                    <circle cx="46" cy="24" r="1.5" fill="#ff0066"/>
+                </svg>
+            </span>
+        </div>
+        <h1 class="menu-title" style="margin-bottom: 30px;">Headband Games</h1>
         <button class="category-btn" onclick="startGame('people')">
             <i class="fas fa-users"></i> PEOPLE
         </button>
@@ -889,6 +941,20 @@
         <p id="question"></p>
         <button class="refresh-btn" onclick="refreshQuestion()">
             Next Question!
+        </button>
+        <button class="back-btn" onclick="showScreen('landing-screen')">
+            <i class="fas fa-arrow-left"></i> Back to Forming Qulture
+        </button>
+        <a href="storefront.html" class="sticker sticker-2 store-sticker">GET THE HOODIE!</a>
+    </div>
+
+    <!-- HOT TAKES SCREEN -->
+    <div class="container screen" id="hottakes-screen">
+        <div class="sticker sticker-1">SPICY!</div>
+        <h1><i class="fas fa-fire-flame-curved" style="color: #ff0066;"></i> Hot Takes</h1>
+        <p id="hottake" style="font-family: 'Staatliches', sans-serif; font-size: 2rem; line-height: 1.6; margin: 30px 0; padding: 20px; background: #222; color: #fff; border-left: 5px solid #ff0066; transform: rotate(1deg); position: relative; text-shadow: 2px 2px 0 #000; text-transform: uppercase;"></p>
+        <button class="refresh-btn" onclick="refreshHotTake()">
+            Next Take!
         </button>
         <button class="back-btn" onclick="showScreen('landing-screen')">
             <i class="fas fa-arrow-left"></i> Back to Forming Qulture
@@ -1250,6 +1316,16 @@
             }, 200);
         }
 
+        // ========== HOT TAKES FUNCTIONALITY ==========
+        function refreshHotTake() {
+            const takeElement = document.getElementById("hottake");
+            takeElement.style.opacity = "0";
+            setTimeout(() => {
+                takeElement.innerText = QultureHotTakes.getRandomTake();
+                takeElement.style.opacity = "1";
+            }, 200);
+        }
+
         // ========== GUESSING GAME FUNCTIONALITY ==========
         let currentItemIndex = 0;
         let preloadedImage = null;
@@ -1531,6 +1607,7 @@
         // ========== INITIALIZATION ==========
         window.onload = function() {
             document.getElementById("question").innerText = getRandomQuestion();
+            document.getElementById("hottake").innerText = QultureHotTakes.getRandomTake();
         };
     </script>
 </body>
