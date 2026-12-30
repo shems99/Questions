@@ -701,6 +701,17 @@
             border-radius: 16px;
         }
 
+        .game-image.brand-logo {
+            object-fit: contain;
+            padding: 15px;
+            background: #f8f8f8;
+        }
+
+        .game-image-container.brand-container {
+            background: #f8f8f8;
+            border-color: var(--orange);
+        }
+
         .game-display {
             font-family: 'Space Grotesk', sans-serif;
             font-size: clamp(2rem, 8vw, 6rem);
@@ -1040,6 +1051,9 @@
         </button>
         <button class="category-btn" onclick="startGame('numbers')">
             <i class="fas fa-hashtag"></i> NUMBERS
+        </button>
+        <button class="category-btn orange" onclick="startGame('brands')">
+            <i class="fas fa-store"></i> BRANDS
         </button>
         
         <button class="back-btn" onclick="showScreen('landing-screen')">
@@ -1453,6 +1467,8 @@
                 currentBank = QultureGameBank.shufflePeople();
             } else if (category === 'events') {
                 currentBank = QultureGameBank.shuffleEvents();
+            } else if (category === 'brands') {
+                currentBank = QultureGameBank.shuffleBrands();
             }
 
             document.getElementById('ready-category').textContent = category.toUpperCase() + ' - GET READY!';
@@ -1479,6 +1495,8 @@
                 } while (num === lastItem);
                 lastItem = num;
                 imageContainer.classList.add('hidden');
+                imageContainer.classList.remove('brand-container');
+                gameImage.classList.remove('brand-logo');
                 gameDisplay.classList.add('number-only');
                 return num.toString();
             } else {
@@ -1487,8 +1505,10 @@
                 if (currentItemIndex >= currentBank.length) {
                     if (currentCategory === 'people') {
                         currentBank = QultureGameBank.shufflePeople();
-                    } else {
+                    } else if (currentCategory === 'events') {
                         currentBank = QultureGameBank.shuffleEvents();
+                    } else if (currentCategory === 'brands') {
+                        currentBank = QultureGameBank.shuffleBrands();
                     }
                     currentItemIndex = 0;
                 }
@@ -1496,6 +1516,15 @@
                 const item = currentBank[currentItemIndex];
                 currentItemIndex++;
                 lastItem = item.name;
+
+                // Handle brand-specific styling
+                if (currentCategory === 'brands') {
+                    imageContainer.classList.add('brand-container');
+                    gameImage.classList.add('brand-logo');
+                } else {
+                    imageContainer.classList.remove('brand-container');
+                    gameImage.classList.remove('brand-logo');
+                }
 
                 // Handle image display
                 if (item.image) {
@@ -1527,6 +1556,8 @@
             if (nextItem && nextItem.image) {
                 preloadedImage = new Image();
                 preloadedImage.src = QultureGameBank.IMAGE_BASE + nextItem.image;
+            } else {
+                preloadedImage = null;
             }
         }
 
